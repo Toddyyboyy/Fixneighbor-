@@ -1,1 +1,91 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#12366b">
+<title>FixNeighbor</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f2f5fa;color:#142b45;font:16px system-ui}
+header,main,nav{max-width:680px;margin:auto}
+header{background:#12366b;color:white;padding:20px;font-size:24px;font-weight:800}
+main{padding:18px;min-height:75vh}
+section,article{background:white;border-radius:16px;padding:18px;margin-bottom:14px}
+h1{font-size:32px;margin:0}
+button,input,select,textarea{font:inherit}
+button{background:#1656cf;color:white;border:0;border-radius:10px;padding:12px;cursor:pointer}
+input,select,textarea{display:block;width:100%;padding:12px;border:1px solid #aab8ca;border-radius:8px;margin:6px 0 16px}
+label{font-weight:600}
+nav{display:flex;gap:6px;flex-wrap:wrap;padding:12px}
+nav button{flex:1}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid button{background:white;color:#12366b;text-align:left;min-height:80px;border:1px solid #d4deec}
+small{color:#53677e}
+.hero{background:#1656cf;color:white}
+.hero button{background:white;color:#1656cf}
+</style>
+<header>🔧 FixNeighbor</header>
+<nav>
+<button onclick="show('home')">Home</button>
+<button onclick="show('jobs')">Jobs</button>
+<button onclick="show('helper')">Earn</button>
+<button onclick="show('safety')">Safety</button>
+</nav>
+<main id="main"></main>
+<script>
+const services=['💡 Change light bulbs','🪑 Assemble furniture','🔧 Minor repairs','🖼 Hang pictures','📦 Move items','🌿 Yard cleanup','📺 Device setup','🏠 Other help'];
+const main=document.getElementById('main');
+const read=k=>{try{return JSON.parse(localStorage.getItem(k)||'[]')}catch{return []}};
+const save=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let selected=0;
+function show(p){
+if(p==='home')main.innerHTML=`<section class="hero"><h1>Small jobs.<br>Big help.</h1><p>Household help in Dutchess County, NY.</p><button onclick="show('helper')">Become a helper</button></section><h2>What do you need?</h2><div class="grid">${services.map((s,i)=>`<button onclick="request(${i})">${s}</button>`).join('')}</div><p><small>Local pilot prototype. Requests stay on this device until shared manually.</small></p>`;
+if(p==='jobs')main.innerHTML='<h1>My requests</h1><p>Saved on this device only.</p>'+read('jobs').map((j,i)=>`<article><b>${esc(j.service)}</b><p>${esc(j.details)}</p><p>ZIP ${esc(j.zip)} · ${esc(j.when)} · $${esc(j.budget)}</p><button onclick="shareJob(${i})">Share request</button> <button onclick="removeJob(${i})">Delete</button></article>`).join('')+'<button onclick="show(\'home\')">New request</button>';
+if(p==='helper')main.innerHTML=`<section><h1>Earn with FixNeighbor</h1><p>Create a local helper profile. No registration fee.</p><form id="hf"><label>Display name<input name="name" required maxlength="80"></label><label>ZIP code<input name="zip" pattern="[0-9]{5}" required></label><label>Skills<textarea name="skills" required></textarea></label><label>Hourly rate ($)<input name="rate" type="number" min="1" required></label><button>Save profile</button></form><p id="msg"></p><button onclick="shareHelper()">Share saved profile</button></section>`;
+if(p==='helper')document.getElementById('hf').onsubmit=e=>{
+e.preventDefault();
+save('helper',[Object.fromEntries(new FormData(e.target))]);
+document.getElementById('msg').textContent='Profile saved on this device. Share it manually to reach customers.';
+};
+if(p==='safety')main.innerHTML='<section><h1>Safety first</h1><p>Meet and verify helpers before hiring. Agree on scope and price in writing. Do not post your full address publicly. Use qualified professionals for regulated electrical, plumbing or gas work. Avoid unsafe ladder work.</p><p>Profiles are not verified by this prototype. No payments or background checks are processed.</p></section>';
+}
+function request(i){
+selected=i;
+main.innerHTML=`<section><h1>${services[i]}</h1><form id="jf"><label>ZIP code<input name="zip" pattern="[0-9]{5}" required></label><label>Describe the job (no private address)<textarea name="details" required maxlength="1000"></textarea></label><label>When<select name="when"><option>Today</option><option>Tomorrow</option><option>This week</option><option>Flexible</option></select></label><label>Budget ($)<input name="budget" type="number" min="1" required></label><button>Save request</button></form></section>`;
+document.getElementById('jf').onsubmit=e=>{
+e.preventDefault();
+save('jobs',[...read('jobs'),{service:services[selected],...Object.fromEntries(new FormData(e.target))}]);
+show('jobs');
+};
+}
+async function share(t){
+try{
+if(navigator.share)await navigator.share({title:'FixNeighbor',text:t});
+else if(navigator.clipboard){
+await navigator.clipboard.writeText(t);
+alert('Copied to clipboard');
+}else prompt('Copy this text',t);
+}catch(e){
+if(e.name!=='AbortError')prompt('Copy this text',t);
+}
+}
+function shareJob(i){
+let j=read('jobs')[i];
+share(`FixNeighbor request: ${j.service}\n${j.details}\nZIP ${j.zip} | ${j.when} | Budget $${j.budget}\nReply to the sender if interested.`);
+}
+function shareHelper(){
+let j=read('helper')[0];
+if(!j)return alert('Save a profile first');
+share(`FixNeighbor helper: ${j.name}\nZIP ${j.zip}\nSkills: ${j.skills}\nRate: $${j.rate}/hour\nReply to the sender to discuss a job.`);
+}
+function removeJob(i){
+let j=read('jobs');
+j.splice(i,1);
+save('jobs',j);
+show('jobs');
+}
+show('home');
+</script>
+</html>
 
