@@ -61,7 +61,7 @@ show('jobs');
 }
 async function share(t){
 try{
-if(navigator.share)await navigator.share({title:'FixNeighbor',text:t});
+if(navigator.share)await navigator.share({title:'Taskivo',text:t});
 else if(navigator.clipboard){
 await navigator.clipboard.writeText(t);
 alert('Copied to clipboard');
@@ -72,12 +72,12 @@ if(e.name!=='AbortError')prompt('Copy this text',t);
 }
 function shareJob(i){
 let j=read('jobs')[i];
-share(`FixNeighbor request: ${j.service}\n${j.details}\nZIP ${j.zip} | ${j.when} | Budget $${j.budget}\nReply to the sender if interested.`);
+share(`Taskivo request: ${j.service}\n${j.details}\nZIP ${j.zip} | ${j.when} | Budget $${j.budget}\nReply to the sender if interested.`);
 }
 function shareHelper(){
 let j=read('helper')[0];
 if(!j)return alert('Save a profile first');
-share(`FixNeighbor helper: ${j.name}\nZIP ${j.zip}\nSkills: ${j.skills}\nRate: $${j.rate}/hour\nReply to the sender to discuss a job.`);
+share(`Taskivo helper: ${j.name}\nZIP ${j.zip}\nSkills: ${j.skills}\nRate: $${j.rate}/hour\nReply to the sender to discuss a job.`);
 }
 function removeJob(i){
 let j=read('jobs');
